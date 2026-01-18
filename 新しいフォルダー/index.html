@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tatami Agent Run - Life Insurance Lady Ver.</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Hiragino Kaku Gothic ProN', sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            margin-top: 20px;
+            border: 5px solid #8b4513; /* 木枠風の境界線 */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        canvas { display: block; }
+        .ui-panel {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .controls {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            gap: 10px;
+        }
+        button {
+            width: 70px;
+            height: 70px;
+            font-size: 30px;
+            cursor: pointer;
+            background: #555;
+            color: white;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+        }
+        button:active { background: #aaa; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div class="ui-panel">Score: <span id="score">0</span></div>
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+    </div>
+
+    <div class="controls">
+        <div></div><button onclick="move('up')">▲</button><div></div>
+        <button onclick="move('left')">◀</button>
+        <button onclick="move('down')">▼</button>
+        <button onclick="move('right')">▶</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+
+        // 画像の設定
+        const backgroundImg = new Image();
+        // 
+        backgroundImg.src = 'aa.png'; 
+
+        const charImg = new Image();
+        // 
+        charImg.src = 'a.png'; 
+
+        // ゲーム状態
+        let score = 0;
+        const player = {
+            x: 350,
+            y: 250,
+            width: 120,  // 画像に合わせて調整
+            height: 200, // 画像に合わせて調整
+            speed: 7
+        };
+
+        const keys = {};
+        window.addEventListener('keydown', e => keys[e.key] = true);
+        window.addEventListener('keyup', e => keys[e.key] = false);
+
+        function move(dir) {
+            if(dir === 'up') player.y -= 30;
+            if(dir === 'down') player.y += 30;
+            if(dir === 'left') player.x -= 30;
+            if(dir === 'right') player.x += 30;
+            score += 100;
+        }
+
+        function update() {
+            if (keys['ArrowUp'] && player.y > 0) player.y -= player.speed;
+            if (keys['ArrowDown'] && player.y < canvas.height - player.height) player.y += player.speed;
+            if (keys['ArrowLeft'] && player.x > 0) player.x -= player.speed;
+            if (keys['ArrowRight'] && player.x < canvas.width - player.width) player.x += player.speed;
+            scoreElement.innerText = score;
+        }
+
+        function draw() {
+            // 1. 背景（和室）を描画
+            if (backgroundImg.complete) {
+                ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = '#d2b48c'; // 読み込み中は茶色
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // 2. キャラクター（生保レディ）を描画
+            if (charImg.complete) {
+                ctx.drawImage(charImg, player.x, player.y, player.width, player.height);
+            } else {
+                ctx.fillStyle = 'blue'; // 読み込み中は青い矩形
+                ctx.fillRect(player.x, player.y, player.width, player.height);
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 画像が読み込まれてからループを開始
+        backgroundImg.onload = charImg.onload = () => {
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
